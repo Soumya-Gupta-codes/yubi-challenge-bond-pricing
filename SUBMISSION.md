@@ -1,9 +1,9 @@
 # Problem 1: High-Precision Bond Pricing Engine
 
 - **Candidate Name**: [Soumya Gupta]
-- **Institution & Roll Identifier**: [23BSA10172]
+- **Institution & Roll Identifier**: [VIT Bhopal|23BSA10172]
 - **GitHub Repository Link**: [https://github.com/Soumya-Gupta-codes/yubi-challenge-bond-pricing]
-- **Target Commit Hash**: [PLACEHOLDER]
+- **Target Commit Hash**: [62a96fb40a71bef87e6934012808215c3744c225]
 
 ---
 
