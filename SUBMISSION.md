@@ -2,7 +2,7 @@
 
 - **Candidate Name**: [Soumya Gupta]
 - **Institution & Roll Identifier**: [23BSA10172]
-- **GitHub Repository Link**: [PLACEHOLDER]
+- **GitHub Repository Link**: [https://github.com/Soumya-Gupta-codes/yubi-challenge-bond-pricing]
 - **Target Commit Hash**: [PLACEHOLDER]
 
 ---
