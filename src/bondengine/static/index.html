@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yubi High-Precision Bond Pricing Engine</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #263348;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      background: #131c31;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    header p {
+      margin: 0.15rem 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 3rem;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; padding: 1rem; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+    .card h2 {
+      margin: 0 0 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    textarea { font-family: var(--mono); font-size: 0.78rem; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 0.6rem 1rem;
+      font-weight: 600;
+      font-size: 0.88rem;
+      background: var(--accent-strong);
+      color: #fff;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: #0369a1; }
+    button.secondary {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+    }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+    }
+    .kpi .label { font-size: 0.75rem; color: var(--muted); }
+    .kpi .value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      font-family: var(--mono);
+      margin-top: 0.2rem;
+    }
+    .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 1100px) { .split-2 { grid-template-columns: 1fr; } }
+    .table-wrap {
+      max-height: 310px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      font-family: var(--mono);
+    }
+    th, td {
+      padding: 0.5rem 0.65rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #172033;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .error-banner {
+      display: none;
+      background: rgba(248, 113, 113, 0.15);
+      border: 1px solid var(--bad);
+      color: #fecaca;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    svg.chart {
+      width: 100%;
+      height: 250px;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.35rem;
+    }
+    .check-row input { width: auto; }
+    a.doc-link { color: var(--accent); text-decoration: none; font-size: 0.85rem; }
+    a.doc-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Yubi High-Precision Bond Pricing Engine</h1>
+      <p>Deterministic fixed-income valuation, YTM solver, analytical risk, and demand elasticity</p>
+    </div>
+    <div class="header-actions">
+      <span class="badge" id="status-badge">Engine Ready</span>
+      <a class="doc-link" href="/docs" target="_blank" rel="noopener">OpenAPI Docs &rarr;</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" aria-label="Bond Term Sheet Input">
+      <h2>
+        Bond Parameters
+        <select id="preset-select" aria-label="Load preset bond" style="width:auto;font-size:0.78rem;">
+          <option value="in_gsec">Preset: India 10Y G-Sec</option>
+          <option value="us_corp">Preset: US Corp 30/360</option>
+          <option value="zero_coupon">Preset: 5Y Zero Coupon</option>
+          <option value="amortizing">Preset: Amortizing Infra</option>
+        </select>
+      </h2>
+      <form id="bond-form" class="form-grid">
+        <div class="form-group">
+          <label for="issue_date">Issue Date</label>
+          <input id="issue_date" type="date" value="2024-01-15" required />
+        </div>
+        <div class="form-group">
+          <label for="maturity_date">Maturity Date</label>
+          <input id="maturity_date" type="date" value="2034-01-15" required />
+        </div>
+        <div class="form-group">
+          <label for="settlement_date">Settlement Date</label>
+          <input id="settlement_date" type="date" value="2025-04-15" required />
+        </div>
+        <div class="form-group">
+          <label for="coupon_rate">Coupon Rate (%)</label>
+          <input id="coupon_rate" type="number" step="0.001" min="0" value="7.18" required />
+        </div>
+        <div class="form-group">
+          <label for="frequency">Frequency</label>
+          <select id="frequency">
+            <option value="2" selected>Semi-Annual (2)</option>
+            <option value="1">Annual (1)</option>
+            <option value="4">Quarterly (4)</option>
+            <option value="12">Monthly (12)</option>
+            <option value="0">Zero Coupon (0)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="face_value">Face Value</label>
+          <input id="face_value" type="number" step="0.01" min="0.01" value="100" required />
+        </div>
+        <div class="form-group">
+          <label for="day_count">Day Count</label>
+          <select id="day_count">
+            <option value="30E/360" selected>30E/360 (Eurobond)</option>
+            <option value="30/360">30/360 (US/NASD)</option>
+            <option value="30U/360">30U/360 (Feb EOM)</option>
+            <option value="ACT/360">ACT/360</option>
+            <option value="ACT/365F">ACT/365F</option>
+            <option value="ACT/ACT_ISDA">ACT/ACT ISDA</option>
+            <option value="ACT/ACT_ICMA">ACT/ACT ICMA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="compounding">Compounding</label>
+          <select id="compounding">
+            <option value="PERIODIC" selected>Periodic</option>
+            <option value="ANNUAL">Annual</option>
+            <option value="CONTINUOUS">Continuous</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="calendar_name">Calendar</label>
+          <select id="calendar_name">
+            <option value="INDIA_NSE" selected>India NSE</option>
+            <option value="WEEKEND">Weekend Only</option>
+            <option value="NONE">Unadjusted (NONE)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="business_day_convention">BDC</label>
+          <select id="business_day_convention">
+            <option value="MODIFIED_FOLLOWING" selected>Modified Following</option>
+            <option value="FOLLOWING">Following</option>
+            <option value="PRECEDING">Preceding</option>
+            <option value="UNADJUSTED">Unadjusted</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="solve_mode">Input Mode</label>
+          <select id="solve_mode">
+            <option value="yield" selected>Given Yield &rarr; Price</option>
+            <option value="clean_price">Given Clean Price &rarr; YTM</option>
+            <option value="dirty_price">Given Dirty Price &rarr; YTM</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="market_input" id="market_input_label">Yield (%)</label>
+          <input id="market_input" type="number" step="0.0001" value="6.85" required />
+        </div>
+        <div class="form-group full check-row">
+          <input id="equal_amortization" type="checkbox" />
+          <label for="equal_amortization">Equal Principal Amortization</label>
+        </div>
+        <div class="form-group full">
+          <button type="submit">Compute Price, Risk &amp; Schedule</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="right-col">
+      <div id="error-banner" class="error-banner" role="alert"></div>
+
+      <section class="card" aria-label="Valuation and Risk Summary">
+        <h2>Valuation &amp; Risk Breakdown</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="label">Dirty Price</div><div class="value" id="kpi-dirty">--</div><div class="sub">Full settlement invoice</div></div>
+          <div class="kpi"><div class="label">Clean Price</div><div class="value" id="kpi-clean">--</div><div class="sub">Quoted ex-accrued</div></div>
+          <div class="kpi"><div class="label">Accrued Interest</div><div class="value" id="kpi-accrued">--</div><div class="sub">Since last coupon</div></div>
+          <div class="kpi"><div class="label">Yield to Maturity</div><div class="value" id="kpi-ytm">--</div><div class="sub" id="kpi-ytm-sub">Solved / Input</div></div>
+          <div class="kpi"><div class="label">Macaulay Duration</div><div class="value" id="kpi-mac">--</div><div class="sub">Years</div></div>
+          <div class="kpi"><div class="label">Modified Duration</div><div class="value" id="kpi-mod">--</div><div class="sub">Price sensitivity</div></div>
+          <div class="kpi"><div class="label">Convexity</div><div class="value" id="kpi-conv">--</div><div class="sub">Second-order curvature</div></div>
+          <div class="kpi"><div class="label">DV01</div><div class="value" id="kpi-dv01">--</div><div class="sub">Value per 1bp shift</div></div>
+        </div>
+      </section>
+
+      <div class="split-2">
+        <section class="card" aria-label="Price-Yield Curve">
+          <h2>Price&ndash;Yield Curve <span class="badge" id="curve-range-label">&plusmn;400 bps</span></h2>
+          <svg id="py-chart" class="chart" viewBox="0 0 600 250" role="img" aria-label="Price versus Yield curve"></svg>
+        </section>
+
+        <section class="card" aria-label="Price Elasticity of Demand">
+          <h2>Price Elasticity Panel</h2>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="elast-obs">Observations (price,quantity per line)</label>
+              <textarea id="elast-obs" rows="4">92.5,1420
+95.5,1320
+98.5,1235
+101.5,1152
+104.5,1080</textarea>
+            </div>
+            <div class="form-group">
+              <label for="elast-model">Model</label>
+              <select id="elast-model">
+                <option value="constant_elasticity" selected>Constant (Q = A&middot;P^-&epsilon;)</option>
+                <option value="semi_log">Semi-Log (Q = A&middot;e^-&beta;P)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="elast-shift">Yield Shift (bps)</label>
+              <input id="elast-shift" type="number" step="1" value="25" />
+            </div>
+            <div class="form-group full">
+              <button type="button" class="secondary" id="run-elast-btn">Calibrate Elasticity &amp; Yield Impact</button>
+            </div>
+          </div>
+          <div class="kpi-grid" style="margin-top:0.75rem;">
+            <div class="kpi"><div class="label">Elasticity (&epsilon; / &beta;)</div><div class="value" id="el-eps" style="font-size:1.05rem;">--</div><div class="sub" id="el-se">SE: --</div></div>
+            <div class="kpi"><div class="label">R&sup2; / Rev-Max P*</div><div class="value" id="el-r2" style="font-size:1.05rem;">--</div><div class="sub" id="el-revmax">P*: --</div></div>
+            <div class="kpi"><div class="label">Demand Impact</div><div class="value" id="el-dq" style="font-size:1.05rem;">--</div><div class="sub" id="el-drev">Proceeds: --</div></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" aria-label="Cash Flow Schedule">
+        <h2>Cash-Flow Schedule <span class="badge" id="cf-count-badge">0 periods</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Payment Date</th>
+                <th>Accrual Start</th>
+                <th>Accrual End</th>
+                <th>Coupon</th>
+                <th>Principal</th>
+                <th>Total CF</th>
+                <th>Outstanding</th>
+              </tr>
+            </thead>
+            <tbody id="cf-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const PRESETS = {
+      in_gsec: {
+        issue_date: "2024-01-15", maturity_date: "2034-01-15", settlement_date: "2025-04-15",
+        coupon_rate: 7.18, frequency: "2", face_value: 100, day_count: "30E/360",
+        compounding: "PERIODIC", calendar_name: "INDIA_NSE", business_day_convention: "MODIFIED_FOLLOWING",
+        equal_amortization: false, market_input: 6.85
+      },
+      us_corp: {
+        issue_date: "2024-03-01", maturity_date: "2030-09-15", settlement_date: "2025-04-15",
+        coupon_rate: 5.5, frequency: "2", face_value: 1000, day_count: "30/360",
+        compounding: "PERIODIC", calendar_name: "NONE", business_day_convention: "UNADJUSTED",
+        equal_amortization: false, market_input: 5.8
+      },
+      zero_coupon: {
+        issue_date: "2024-01-15", maturity_date: "2029-01-15", settlement_date: "2025-04-15",
+        coupon_rate: 0.0, frequency: "0", face_value: 100, day_count: "ACT/365F",
+        compounding: "PERIODIC", calendar_name: "NONE", business_day_convention: "UNADJUSTED",
+        equal_amortization: false, market_input: 6.2
+      },
+      amortizing: {
+        issue_date: "2024-01-15", maturity_date: "2028-01-15", settlement_date: "2025-04-15",
+        coupon_rate: 8.25, frequency: "2", face_value: 100, day_count: "ACT/ACT_ICMA",
+        compounding: "PERIODIC", calendar_name: "INDIA_NSE", business_day_convention: "FOLLOWING",
+        equal_amortization: true, market_input: 7.9
+      }
+    };
+
+    const el = (id) => document.getElementById(id);
+    const fmt = (n, d = 4) => (Number.isFinite(n) ? n.toFixed(d) : "--");
+
+    function showError(msg) {
+      const box = el("error-banner");
+      if (!msg) { box.style.display = "none"; box.textContent = ""; return; }
+      box.style.display = "block";
+      box.textContent = msg;
+    }
+
+    function readBondPayload() {
+      return {
+        issue_date: el("issue_date").value,
+        maturity_date: el("maturity_date").value,
+        coupon_rate: parseFloat(el("coupon_rate").value) / 100.0,
+        frequency: parseInt(el("frequency").value, 10),
+        face_value: parseFloat(el("face_value").value),
+        day_count: el("day_count").value,
+        calendar_name: el("calendar_name").value,
+        business_day_convention: el("business_day_convention").value,
+        equal_amortization: el("equal_amortization").checked
+      };
+    }
+
+    function readMarketPayload(overrideYield = null) {
+      const mode = el("solve_mode").value;
+      const val = parseFloat(el("market_input").value);
+      const base = {
+        settlement_date: el("settlement_date").value,
+        compounding: el("compounding").value
+      };
+      if (overrideYield !== null) {
+        base.yield_rate = overrideYield;
+      } else if (mode === "yield") {
+        base.yield_rate = val / 100.0;
+      } else if (mode === "clean_price") {
+        base.clean_price = val;
+      } else {
+        base.dirty_price = val;
+      }
+      return base;
+    }
+
+    async function postJson(url, body) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const detail = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
+        throw new Error(detail || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    function renderChart(points, activeY, activeP) {
+      const svg = el("py-chart");
+      const W = 600, H = 250, padL = 56, padR = 20, padT = 18, padB = 34;
+      const ys = points.map((p) => p.y * 100);
+      const ps = points.map((p) => p.p);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const minP = Math.min(...ps) * 0.995, maxP = Math.max(...ps) * 1.005;
+      const sx = (yPct) => padL + ((yPct - minY) / Math.max(1e-9, maxY - minY)) * (W - padL - padR);
+      const sy = (pVal) => H - padB - ((pVal - minP) / Math.max(1e-9, maxP - minP)) * (H - padT - padB);
+
+      const pathD = points.map((pt, i) => `${i === 0 ? "M" : "L"}${sx(pt.y * 100).toFixed(1)},${sy(pt.p).toFixed(1)}`).join(" ");
+      const ax = sx(activeY * 100), ay = sy(activeP);
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#475569" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#475569" stroke-width="1"/>
+        <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+        <line x1="${ax.toFixed(1)}" y1="${padT}" x2="${ax.toFixed(1)}" y2="${H - padB}" stroke="#64748b" stroke-dasharray="4 4"/>
+        <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="5" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+        <text x="${padL}" y="${H - 10}" fill="#94a3b8" font-size="11">${minY.toFixed(2)}%</text>
+        <text x="${W - padR - 45}" y="${H - 10}" fill="#94a3b8" font-size="11">${maxY.toFixed(2)}%</text>
+        <text x="6" y="${padT + 10}" fill="#94a3b8" font-size="11">${maxP.toFixed(1)}</text>
+        <text x="6" y="${H - padB}" fill="#94a3b8" font-size="11">${minP.toFixed(1)}</text>
+        <text x="${Math.min(W - 140, ax + 8).toFixed(1)}" y="${Math.max(padT + 14, ay - 8).toFixed(1)}" fill="#fbbf24" font-size="11">(${(activeY * 100).toFixed(2)}%, ${activeP.toFixed(2)})</text>
+      `;
+    }
+
+    async function computeAll() {
+      showError("");
+      try {
+        const bond = readBondPayload();
+        const mode = el("solve_mode").value;
+        const md = readMarketPayload();
+
+        let ytm;
+        let pricing;
+        if (mode === "yield") {
+          pricing = await postJson("/price", { bond, market_data: md });
+          ytm = md.yield_rate;
+          el("kpi-ytm-sub").textContent = "Input yield";
+        } else {
+          const solved = await postJson("/yield", { bond, market_data: md });
+          ytm = solved.yield_rate;
+          pricing = solved;
+          el("kpi-ytm-sub").textContent = `${solved.method} (${solved.iterations} iters)`;
+        }
+
+        const riskMd = readMarketPayload(ytm);
+        const [risk, sched] = await Promise.all([
+          postJson("/risk", { bond, market_data: riskMd }),
+          postJson("/schedule", { bond })
+        ]);
+
+        el("kpi-dirty").textContent = fmt(pricing.dirty_price, 4);
+        el("kpi-clean").textContent = fmt(pricing.clean_price, 4);
+        el("kpi-accrued").textContent = fmt(pricing.accrued_interest, 4);
+        el("kpi-ytm").textContent = `${(ytm * 100).toFixed(4)}%`;
+        el("kpi-mac").textContent = fmt(risk.macaulay_duration, 4);
+        el("kpi-mod").textContent = fmt(risk.modified_duration, 4);
+        el("kpi-conv").textContent = fmt(risk.convexity, 4);
+        el("kpi-dv01").textContent = fmt(risk.dv01, 5);
+
+        el("cf-count-badge").textContent = `${sched.count} periods`;
+        el("cf-tbody").innerHTML = sched.cash_flows.map((cf, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${cf.payment_date}</td>
+            <td>${cf.accrual_start}</td>
+            <td>${cf.accrual_end}</td>
+            <td>${cf.coupon_amount.toFixed(4)}</td>
+            <td>${cf.principal_amount.toFixed(4)}</td>
+            <td>${cf.total_amount.toFixed(4)}</td>
+            <td>${cf.outstanding_principal.toFixed(2)}</td>
+          </tr>
+        `).join("");
+
+        // Price-yield curve via vectorized /batch-price
+        const yGrid = [];
+        for (let bps = -400; bps <= 400; bps += 40) {
+          const yCand = ytm + bps * 1e-4;
+          if (yCand > -0.8) yGrid.push(yCand);
+        }
+        const batchRes = await postJson("/batch-price", {
+          bonds: yGrid.map(() => bond),
+          market_data_list: yGrid.map((yg) => readMarketPayload(yg))
+        });
+        const pts = yGrid.map((yg, idx) => ({ y: yg, p: batchRes.dirty_prices[idx] }));
+        renderChart(pts, ytm, pricing.dirty_price);
+
+        await runElasticity(bond, riskMd);
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    async function runElasticity(bondOverride = null, mdOverride = null) {
+      try {
+        const lines = el("elast-obs").value.trim().split(/\r?\n/).filter(Boolean);
+        const observations = lines.map((line) => {
+          const [p, q] = line.split(",").map((s) => parseFloat(s.trim()));
+          return { price: p, quantity: q };
+        });
+        const prices = observations.map((o) => o.price);
+        const bond = bondOverride || readBondPayload();
+        const mode = el("solve_mode").value;
+        let md = mdOverride;
+        if (!md) {
+          md = mode === "yield"
+            ? readMarketPayload()
+            : readMarketPayload(parseFloat(el("kpi-ytm").textContent) / 100.0 || 0.06);
+        }
+        const res = await postJson("/elasticity", {
+          observations,
+          model_type: el("elast-model").value,
+          min_price: Math.min(...prices),
+          max_price: Math.max(...prices),
+          bond,
+          market_data: md,
+          yield_shift_bps: parseFloat(el("elast-shift").value)
+        });
+        const cal = res.calibration;
+        el("el-eps").textContent = cal.elasticity.toFixed(4);
+        el("el-se").textContent = `SE: ${cal.elasticity_std_error.toFixed(4)}`;
+        el("el-r2").textContent = cal.r_squared.toFixed(4);
+        el("el-revmax").textContent = cal.revenue_maximizing_price
+          ? `P*: ${cal.revenue_maximizing_price.toFixed(2)}`
+          : "P*: unbounded";
+        if (res.yield_shift_impact) {
+          const imp = res.yield_shift_impact;
+          const sign = imp.quantity_change_pct >= 0 ? "+" : "";
+          el("el-dq").textContent = `${sign}${imp.quantity_change_pct.toFixed(2)}%`;
+          el("el-drev").textContent = `Proceeds: ${imp.proceeds_change_pct.toFixed(2)}%`;
+        }
+      } catch (err) {
+        showError(`Elasticity error: ${err.message}`);
+      }
+    }
+
+    el("solve_mode").addEventListener("change", () => {
+      const mode = el("solve_mode").value;
+      el("market_input_label").textContent =
+        mode === "yield" ? "Yield (%)" : mode === "clean_price" ? "Clean Price" : "Dirty Price";
+    });
+
+    el("preset-select").addEventListener("change", (e) => {
+      const p = PRESETS[e.target.value];
+      if (!p) return;
+      Object.entries(p).forEach(([k, v]) => {
+        const node = el(k);
+        if (!node) return;
+        if (node.type === "checkbox") node.checked = Boolean(v);
+        else node.value = v;
+      });
+      el("solve_mode").value = "yield";
+      el("market_input_label").textContent = "Yield (%)";
+      computeAll();
+    });
+
+    el("bond-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      computeAll();
+    });
+    el("run-elast-btn").addEventListener("click", () => runElasticity());
+
+    computeAll();
+  </script>
+</body>
+</html>

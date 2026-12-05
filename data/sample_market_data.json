@@ -1,0 +1,17 @@
+{
+  "settlement_date": "2025-04-15",
+  "yields": {
+    "IN-GSEC-2034": 0.0685,
+    "US-CORP-2030": 0.058,
+    "ZCB-STRIP-2029": 0.062,
+    "AMORT-INFRA-2028": 0.079
+  },
+  "compounding": "PERIODIC",
+  "zero_curve": [
+    { "tenor_years": 0.5, "rate": 0.061 },
+    { "tenor_years": 1.0, "rate": 0.063 },
+    { "tenor_years": 2.0, "rate": 0.065 },
+    { "tenor_years": 5.0, "rate": 0.068 },
+    { "tenor_years": 10.0, "rate": 0.071 }
+  ]
+}

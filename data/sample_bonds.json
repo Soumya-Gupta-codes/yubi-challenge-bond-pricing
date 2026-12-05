@@ -1,0 +1,56 @@
+[
+  {
+    "bond_id": "IN-GSEC-2034",
+    "issue_date": "2024-01-15",
+    "maturity_date": "2034-01-15",
+    "coupon_rate": 0.0718,
+    "frequency": 2,
+    "face_value": 100.0,
+    "redemption_value": 100.0,
+    "day_count": "30E/360",
+    "business_day_convention": "MODIFIED_FOLLOWING",
+    "calendar_name": "INDIA_NSE",
+    "end_of_month": false,
+    "stub_rule": "SHORT_FIRST"
+  },
+  {
+    "bond_id": "US-CORP-2030",
+    "issue_date": "2024-03-01",
+    "maturity_date": "2030-09-15",
+    "coupon_rate": 0.055,
+    "frequency": 2,
+    "face_value": 1000.0,
+    "redemption_value": 1000.0,
+    "day_count": "30/360",
+    "business_day_convention": "UNADJUSTED",
+    "calendar_name": "NONE",
+    "end_of_month": false,
+    "stub_rule": "SHORT_FIRST"
+  },
+  {
+    "bond_id": "ZCB-STRIP-2029",
+    "issue_date": "2024-01-15",
+    "maturity_date": "2029-01-15",
+    "coupon_rate": 0.0,
+    "frequency": 0,
+    "face_value": 100.0,
+    "redemption_value": 100.0,
+    "day_count": "ACT/365F",
+    "business_day_convention": "UNADJUSTED",
+    "calendar_name": "NONE",
+    "end_of_month": false,
+    "stub_rule": "SHORT_FIRST"
+  },
+  {
+    "bond_id": "AMORT-INFRA-2028",
+    "issue_date": "2024-01-15",
+    "maturity_date": "2028-01-15",
+    "coupon_rate": 0.0825,
+    "frequency": 2,
+    "face_value": 100.0,
+    "day_count": "ACT/ACT_ICMA",
+    "business_day_convention": "FOLLOWING",
+    "calendar_name": "INDIA_NSE",
+    "equal_amortization": true
+  }
+]
