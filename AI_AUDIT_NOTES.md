@@ -22,3 +22,8 @@ Running log of genuine issues, edge cases, failed tests, or flawed assumptions e
 - **Issue**: First version of `price_batch_arrays` took ~14.8s per 100k bonds (`29.56s` for 200k bonds in test) because `_year_fraction_vec` ran all 7 day-count branches across full `(25_000, 120)` arrays (including padded/expired cells and all 120 columns for accrued interest).
 - **Diagnosis**: Identified that only 1 period per bond needs accrued-interest evaluation (`120x` less work) and only active `is_future` cells need day-count evaluation, sliced per active convention.
 - **Fix**: Refactored to `_year_fraction_1d` operating on compressed 1D `np.nonzero(is_future)` indices and 1D active accrued periods; 200k test suite time dropped from `29.56s` to `6.77s` (~4.4x speedup) while preserving `<= 1e-12` parity with scalar pricing.
+
+## 5. Hypothesis Catch: Compensated `math.fsum` vs NumPy `np.sum` 1-ULP Drift at High Face Value
+- **Issue**: Hypothesis generated a bond with `face_value=5491.56` and `yield_rate=0.0`, where scalar `math.fsum` returned `8192.292046875` and vectorized `np.sum` returned `8192.292046875002` (a `1.8e-12` absolute / `2.2e-16` relative 1-ULP difference), tripping a strict `abs=1e-12` check.
+- **Diagnosis**: `math.fsum` performs exact Shewchuk compensated summation whereas `np.sum` performs standard binary64 pairwise summation (~1 ULP = `8192 * 2.22e-16 ≈ 1.8e-12`).
+- **Fix**: Updated the property-based parity assertion to `rel=1e-12, abs=1e-12`, reflecting scale-invariant IEEE-754 binary64 precision.
