@@ -141,9 +141,7 @@ def _year_fraction_1d(
         dd1 = np.where(d1[idx] == 31, 30, d1[idx])
         dd2 = d2[idx]
         dd2 = np.where((dd2 == 31) & (dd1 == 30), 30, dd2)
-        out[idx] = (
-            360.0 * (y2[idx] - y1[idx]) + 30.0 * (m2[idx] - m1[idx]) + (dd2 - dd1)
-        ) / 360.0
+        out[idx] = (360.0 * (y2[idx] - y1[idx]) + 30.0 * (m2[idx] - m1[idx]) + (dd2 - dd1)) / 360.0
 
     # Code 1: 30U/360 (Feb EOM)
     idx = np.flatnonzero(active & (dc_code == 1))
@@ -162,9 +160,7 @@ def _year_fraction_1d(
     if len(idx):
         dd1 = np.where(d1[idx] == 31, 30, d1[idx])
         dd2 = np.where(d2[idx] == 31, 30, d2[idx])
-        out[idx] = (
-            360.0 * (y2[idx] - y1[idx]) + 30.0 * (m2[idx] - m1[idx]) + (dd2 - dd1)
-        ) / 360.0
+        out[idx] = (360.0 * (y2[idx] - y1[idx]) + 30.0 * (m2[idx] - m1[idx]) + (dd2 - dd1)) / 360.0
 
     # Code 3: ACT/360
     idx = np.flatnonzero(active & (dc_code == 3))
@@ -195,7 +191,9 @@ def _year_fraction_1d(
             ddiy1 = diy1[diff]
             ddiy2 = np.where(_is_leap_vec(dy2), 366.0, 365.0)
             vals[diff] = (
-                (y1_end - do1) / ddiy1 + (dy2 - dy1 - 1).astype(np.float64) + (do2 - y2_start) / ddiy2
+                (y1_end - do1) / ddiy1
+                + (dy2 - dy1 - 1).astype(np.float64)
+                + (do2 - y2_start) / ddiy2
             )
         out[idx] = vals
 
@@ -624,7 +622,9 @@ def price_batch(
 
     for i, (bond, md) in enumerate(zip(bonds, market_data_list, strict=True)):
         if md.yield_rate is None:
-            raise InvalidInputError(f"MarketData at index {i} must supply yield_rate for batch pricing")
+            raise InvalidInputError(
+                f"MarketData at index {i} must supply yield_rate for batch pricing"
+            )
         if md.settlement_date > bond.maturity_date:
             raise InvalidInputError(f"settlement_date exceeds maturity_date at index {i}")
         if _is_vectorizable_bond(bond) and (calendars is None or calendars[i] is None):
@@ -707,7 +707,9 @@ def price_batch(
                 else get_calendar(b.calendar_name)
             )
             sched = generate_schedule(b, calendar=cal)
-            fut, times = future_cash_flows_and_times(b, m.settlement_date, schedule=sched, calendar=cal)
+            fut, times = future_cash_flows_and_times(
+                b, m.settlement_date, schedule=sched, calendar=cal
+            )
             acc = accrued_interest(b, m.settlement_date, schedule=sched, calendar=cal)
             amts = [cf.total_amount for cf in fut]
             max_len = max(max_len, len(amts))

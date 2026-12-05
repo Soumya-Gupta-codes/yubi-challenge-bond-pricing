@@ -103,7 +103,9 @@ def calibrate_constant_elasticity(
             raise InvalidInputError("Price bounds must satisfy 0 < min_price <= max_price")
         if abs(epsilon - 1.0) <= 1e-9:
             rev_max_price = 0.5 * (min_price + max_price)
-            rev_note = "Unit elastic (epsilon ~= 1): revenue is invariant across [min_price, max_price]."
+            rev_note = (
+                "Unit elastic (epsilon ~= 1): revenue is invariant across [min_price, max_price]."
+            )
         elif epsilon < 1.0:
             rev_max_price = float(max_price)
             rev_note = (
@@ -241,7 +243,9 @@ def demand_impact_of_yield_shift(
 ) -> dict[str, float]:
     """Quantify price, demand quantity, and issuance proceeds impact of a parallel yield shift."""
     if market_data.yield_rate is None:
-        raise InvalidInputError("MarketData.yield_rate is required to compute yield-shift demand impact")
+        raise InvalidInputError(
+            "MarketData.yield_rate is required to compute yield-shift demand impact"
+        )
 
     base_pricing = price_bond(bond, market_data, calendar=calendar)
     shifted_md = market_data.model_copy(

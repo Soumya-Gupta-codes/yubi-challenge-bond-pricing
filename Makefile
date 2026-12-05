@@ -23,11 +23,11 @@ bench:
 
 lint:
 	$(PYTHON) -m ruff check src tests
-	$(PYTHON) -m black --check src tests
+	$(PYTHON) -m black --workers 1 --check src tests
 
 format:
 	$(PYTHON) -m ruff check --fix src tests
-	$(PYTHON) -m black src tests
+	$(PYTHON) -m black --workers 1 src tests
 
 serve:
 	$(PYTHON) -m uvicorn bondengine.api:app --host 0.0.0.0 --port 8000
