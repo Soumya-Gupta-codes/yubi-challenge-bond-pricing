@@ -1,7 +1,7 @@
 # Problem 1: High-Precision Bond Pricing Engine
 
-- **Candidate Name**: [PLACEHOLDER]
-- **Institution & Roll Identifier**: [PLACEHOLDER]
+- **Candidate Name**: [Soumya Gupta]
+- **Institution & Roll Identifier**: [23BSA10172]
 - **GitHub Repository Link**: [PLACEHOLDER]
 - **Target Commit Hash**: [PLACEHOLDER]
 
